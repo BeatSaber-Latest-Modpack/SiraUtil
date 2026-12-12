@@ -15,6 +15,9 @@ namespace SiraUtil.Tools.FPFC
 {
     internal class FPFCSettingsController : IFPFCManager, IFPFCSettings, IInitializable, IDisposable
     {
+        // survives internal restarts, which recreate this class
+        private static bool? _lastEnabled;
+
         private readonly FPFCOptions _fpfcOptions;
         private readonly IXRSystemState _xrSystemState;
         private readonly XRHelper _xrHelper;
@@ -36,6 +39,7 @@ namespace SiraUtil.Tools.FPFC
             set
             {
                 field = value;
+                _lastEnabled = value;
 
                 ApplyState();
 
@@ -63,7 +67,9 @@ namespace SiraUtil.Tools.FPFC
             _xrSystemState = xrSystemState;
             _xrHelper = xrHelper;
             _toggleAction = new InputAction("FPFC Toggle", binding: $"<Keyboard>/{fpfcOptions.ToggleKeyCode}");
-            Ignore = !(Enabled = commandLineParserResult.Contains(InitArguments.kFPFCOption));
+            bool launchedInFpfc = commandLineParserResult.Contains(InitArguments.kFPFCOption);
+            Ignore = !launchedInFpfc;
+            Enabled = _lastEnabled ?? launchedInFpfc;
 
             MethodInfo invokeAction = typeof(Action<XRSystemEventType>).GetMethod("Invoke");
             ParameterExpression systemStateParam = Expression.Parameter(typeof(UnityXRSystemState), "xrSystemState");
