@@ -41,7 +41,7 @@ namespace SiraUtil.Tools.FPFC
 
             if (!manager.isInitializationComplete)
             {
-                _siraLog.Error("Failed to initialize XR loader");
+                _siraLog.Warn("Failed to initialize XR loader");
                 return;
             }
 
