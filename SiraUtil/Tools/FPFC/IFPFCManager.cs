@@ -19,5 +19,7 @@
         void Add(CameraController cameraController);
 
         void Remove(CameraController cameraController);
+
+        void RestoreToggledState();
     }
 }

@@ -15,6 +15,8 @@ namespace SiraUtil.Tools.FPFC
 {
     internal class FPFCSettingsController : IFPFCManager, IFPFCSettings, IInitializable, IDisposable
     {
+        private static bool? _toggledState;
+
         private readonly FPFCOptions _fpfcOptions;
         private readonly IXRSystemState _xrSystemState;
         private readonly XRHelper _xrHelper;
@@ -121,6 +123,17 @@ namespace SiraUtil.Tools.FPFC
             NotifyPropertyChanged(nameof(Active));
         }
 
+        public void RestoreToggledState()
+        {
+            UnityMainThreadTaskScheduler.Factory.StartNew(() =>
+            {
+                if (_toggledState.HasValue && _toggledState != Enabled)
+                {
+                    Toggle();
+                }
+            });
+        }
+
         private void ApplyState()
         {
             Cursor.lockState = Active ? CursorLockMode.Locked : CursorLockMode.None;
@@ -159,6 +172,7 @@ namespace SiraUtil.Tools.FPFC
             bool hadInputFocus = _xrSystemState.hasInputFocus;
 
             Enabled = !Enabled;
+            _toggledState = Enabled;
 
             bool hasInputFocus = _xrSystemState.hasInputFocus;
 
